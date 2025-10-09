@@ -9,9 +9,29 @@ import numpy as np
 # CONFIGURACIÓN
 # =========================
 BASE = Path(__file__).parent
-DATA_DIR = BASE / "conjunto_de_datos_raiavl_mensual_venta_csv" / "conjunto_de_datos"
 CSV_PATTERN = "raiavl_venta_mensual_tr_cifra_*.csv"
 ENCODING = "utf-8"
+
+# Rutas candidatas donde podrían estar los CSV (primero tu ruta original)
+_CANDIDATES = [
+    BASE / "conjunto_de_datos_raiavl_mensual_venta_csv" / "conjunto_de_datos",
+    BASE / "data",
+    BASE,  # raíz del repo
+]
+
+def _resolve_data_dir() -> Path:
+    """Devuelve la primera carpeta que exista y contenga CSV con el patrón esperado."""
+    for p in _CANDIDATES:
+        if p.exists() and any(p.glob(CSV_PATTERN)):
+            return p
+    # Fallback: busca recursivo por si los CSV quedaron en otra subcarpeta
+    found = list(BASE.rglob(CSV_PATTERN))
+    if found:
+        return found[0].parent
+    # Si no hay nada, devuelve la ruta original (para que el error sea claro)
+    return _CANDIDATES[0]
+
+DATA_DIR = _resolve_data_dir()
 
 st.set_page_config(page_title="INEGI – Ventas de Vehículos Ligeros", layout="wide")
 
@@ -58,7 +78,14 @@ def load_all_csvs(data_dir: Path) -> pd.DataFrame:
 
     frames = []
     for f in files:
-        df = pd.read_csv(f, encoding=ENCODING)
+        # Lectura robusta con fallback de encoding
+        try:
+            df = pd.read_csv(f, encoding=ENCODING)
+        except UnicodeDecodeError:
+            try:
+                df = pd.read_csv(f, encoding="utf-8-sig")
+            except UnicodeDecodeError:
+                df = pd.read_csv(f, encoding="latin1")
 
         # 1) Renombrar columnas a estándar
         df.columns = [_std_colname(c) for c in df.columns]
@@ -111,8 +138,16 @@ def load_all_csvs(data_dir: Path) -> pd.DataFrame:
 # APP
 # =========================
 st.title("🚗 INEGI – Ventas de Vehículos Ligeros (multi-CSV)")
+
+# Mostrar ruta detectada de forma amigable
+try:
+    rel = DATA_DIR.relative_to(BASE)
+    ruta_mostrada = str(rel) if str(rel) else "."
+except Exception:
+    ruta_mostrada = str(DATA_DIR)
+
 st.caption(
-    f"Fuente: INEGI • Carpeta: `{DATA_DIR.name}\\conjunto_de_datos` • "
+    f"Fuente: INEGI • Carpeta detectada: `{ruta_mostrada}` • "
     "Las gráficas representan **unidades vendidas (VENTA)**."
 )
 
@@ -147,8 +182,6 @@ with st.expander("👀 Vista previa", expanded=False):
 
     st.write(f"**Filas:** {len(df_tab):,} · **Columnas:** {len(df_tab.columns)}")
     st.dataframe(df_tab.head(200), use_container_width=True)
-
-st.markdown("---")
 
 # =========================
 # 1) HISTOGRAMA (nuevo)
