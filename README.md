@@ -11,3 +11,6 @@ Dispersión: relación MARCA vs VENTA (puntos por marca), filtrable por años.
 Top-N marcas: ranking horizontal de marcas más vendidas, con opción de agregación por año y selector de Top-N.
 
 Nota: si no se encuentran CSV locales, la app lo indica y las vistas que dependen de datos no se dibujan.
+
+URL:https://proyecto7-5545.onrender.com
+
