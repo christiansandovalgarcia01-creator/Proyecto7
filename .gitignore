@@ -1,18 +1,18 @@
-# Python / VS Code
+# -------- Python / VS Code ----------
 __pycache__/
 *.pyc
 .vscode/
 
-# Streamlit
+# -------- Streamlit ----------
 .streamlit/
 
-# Datos locales (NO subir CSV pesados)
+# -------- Datos locales (NO subir CSV pesados) ----------
 conjunto_de_datos/
 conjunto_de_datos_raiavl_mensual_venta_csv/
 *.csv
 *.zip
 
-# Entornos y cachés
+# -------- Entornos y cachés ----------
 vehicles_env/
 .env
 .DS_Store
@@ -21,3 +21,4 @@ vehicles_env/
 .pytest_cache/
 Thumbs.db
 .idea/
+
